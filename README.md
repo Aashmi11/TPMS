@@ -1,181 +1,27 @@
-# 🎓 Training and Placement Management System (TPMS)
+# Training and Placement Management System (TPMS)
 
-A full-stack web application built using the MERN stack to streamline the training and placement process for students, companies, and administrators.
+React, Vite, Tailwind CSS, Express, MongoDB and Mongoose, with Admin, Student and Company dashboards.
 
-🔗 **Live Demo:** https://training-and-placement-management-system-tpms-gufed972y.vercel.app/
+## Attribution
 
----
+Based on [Training-and-Placement-Management-System-TPMS-](https://github.com/akshatvishal/Training-and-Placement-Management-System-TPMS-)
+by Akshat Vishal and Anirudh Gautam, whose README states the MIT License. Their commits are kept in this repository's history.
+Changes here: local file storage instead of Cloudinary, database-driven dashboards, placement management,
+stricter authentication and authorization, demo data, setup scripts and API tests.
 
-## 🚀 Features
+## Run it
 
-### 👨‍🎓 Student
+Needs Node.js 20.19+ or 22.12+ and a MongoDB database. On Windows, use `SETUP.bat` and then `START.bat`, or:
 
-* Register and login
-* Create and update profile
-* Upload resume and profile picture
-* View job opportunities
-* Apply to jobs
-* Track application status
+    npm run setup
+    npm start
 
-### 🏢 Company / Recruiter
+- `npm run setup` asks for your MongoDB connection string, writes `backend/.env` and adds the demo data.
+- `npm start` runs the frontend at http://localhost:5173 and the backend at http://localhost:5000/api.
+- `npm test` checks every API endpoint with curl, then deletes the records it created.
+- `npm run build` builds the frontend.
 
-* Register and login
-* Add company details and logo
-* Post job openings (CTC, eligibility, deadline)
-* View student applications
-* Shortlist or reject candidates
+Demo accounts are `admin@tpms.test`, `student@tpms.test` and `company@tpms.test`. Their password is public in
+`backend/src/seed.js`, so set `DEMO_SEED=false` and delete those accounts before hosting this anywhere.
 
-### 🛠️ Admin
-
-* Approve/reject company registrations
-* Manage students and companies
-* View all job postings
-* Monitor applications
-* Access placement analytics dashboard
-
----
-
-## 🧰 Tech Stack
-
-### Frontend
-
-* React.js (Vite)
-* Tailwind CSS
-* React Router DOM
-* Axios
-
-### Backend
-
-* Node.js
-* Express.js
-
-### Database
-
-* MongoDB (Mongoose)
-
-### Authentication
-
-* JWT (JSON Web Tokens)
-* bcrypt for password hashing
-
-### File Storage
-
-* Cloudinary (for images and resumes)
-
----
-
-## 📁 Project Structure
-
-```
-TPMS/
-├── Server/        # Backend (Node + Express)
-├── client/        # Frontend (React + Vite)
-```
-
----
-
-## 🔐 Environment Variables
-
-### Backend (.env)
-
-```
-MONGO_URI=your_mongodb_connection
-JWT_SECRET=your_jwt_secret
-
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-```
-
-### Frontend (.env)
-
-```
-VITE_API_URL=https://your-backend.onrender.com/api
-```
-
----
-
-## ⚙️ Installation & Setup
-
-### 1️⃣ Clone the repository
-
-```
-git clone https://github.com/your-username/your-repo.git
-cd TPMS
-```
-
----
-
-### 2️⃣ Setup Backend
-
-```
-cd Server
-npm install
-npm run dev
-```
-
----
-
-### 3️⃣ Setup Frontend
-
-```
-cd client
-npm install
-npm run dev
-```
-
----
-
-## 🌐 Deployment
-
-### 🔹 Frontend
-
-* Hosted on **Vercel**
-* Live URL:
-  👉 https://training-and-placement-management-system-tpms-gufed972y.vercel.app/
-
-### 🔹 Backend
-
-* Hosted on **Render**
-
-### 🔹 Database
-
-* MongoDB Atlas
-
----
-
-## 📊 Future Improvements
-
-* Email notifications for job applications
-* Advanced analytics dashboard
-* Resume parsing
-* Role-based notifications
-* Pagination & advanced filters
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome!
-Feel free to fork this repo and submit a pull request.
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
----
-
-## 🙌 Acknowledgements
-
-* MongoDB Atlas
-* Cloudinary
-* Render
-* Vercel
-
----
-
-## ⭐ Show your support
-
-If you like this project, give it a ⭐ on GitHub!
+Uploads are stored in `backend/uploads`. Neither that folder nor any `.env` file is committed.
