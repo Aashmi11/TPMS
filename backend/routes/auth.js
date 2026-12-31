@@ -1,6 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { rateLimit } = require('express-rate-limit');
 const User = require('../models/User');
 const Company = require('../models/Company');
 
@@ -25,7 +26,16 @@ router.post('/register', async (req, res) => {
   res.status(201).json({ message: 'User registered' });
 });
 
-router.post('/login', async (req, res) => {
+// Counts failures per account, because behind a hosting proxy many visitors can share one IP address.
+const loginLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => String(req.body?.email).trim().toLowerCase(),
+  message: { error: 'Too many failed logins. Try again in 15 minutes.' },
+});
+
+router.post('/login', loginLimit, async (req, res) => {
   const { email, password } = req.body || {};
   if (typeof email !== 'string' || typeof password !== 'string') return res.status(400).json({ error: 'Email and password are required' });
   const user = await User.findOne({ email: email.trim().toLowerCase() });

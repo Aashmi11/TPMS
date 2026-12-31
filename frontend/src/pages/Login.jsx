@@ -60,7 +60,7 @@ const Login = () => {
               Welcome Back
             </h2>
             <p className="mt-2 text-sm text-slate-500">
-              Demo: admin@tpms.test, student@tpms.test or company@tpms.test
+              {import.meta.env.DEV ? 'Demo: admin@tpms.test, student@tpms.test or company@tpms.test' : 'Sign in to your account'}
             </p>
           </div>
           <form className="mt-8 space-y-6" onSubmit={handleSubmit}>

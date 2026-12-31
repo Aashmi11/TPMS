@@ -1,8 +1,9 @@
 const connect = require('./db');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
-const { seed } = require('./seed');
+const { seed, setAdminPassword } = require('./seed');
 const uploads = require('./uploads');
 
 const app = express();
@@ -19,14 +20,18 @@ app.get('/api/health', async (req, res) => {
   }
 });
 // File names are random UUIDs, so a link works only for someone who was given it.
-app.use('/api/uploads', express.static(uploads.root, {
-  index: false,
-  setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff'),
-}));
+app.use('/api/uploads', uploads.serve);
 for (const name of ['auth', 'users', 'companies', 'jobs', 'applications', 'placements', 'stats']) {
   app.use(`/api/${name}`, require(`../routes/${name}`));
 }
-app.use((req, res) => res.status(404).json({ error: 'Not found' }));
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
+// When hosted, this server also serves the built website. Unknown paths go to the React router.
+const website = path.join(__dirname, '../../frontend/dist');
+app.use(express.static(website));
+app.get('/{*path}', (req, res) => res.sendFile(path.join(website, 'index.html'), (error) => {
+  if (error && !res.headersSent) res.status(404).json({ error: 'Not found' });
+}));
 
 app.use((error, req, res, next) => {
   let status = error.status || 500;
@@ -40,14 +45,15 @@ app.use((error, req, res, next) => {
 (async () => {
   await connect();
   if (process.env.DEMO_SEED === 'true') await seed();
+  await setAdminPassword();
   const port = process.env.PORT || 5000;
-  // Local only: the demo accounts use a published password.
-  app.listen(port, '127.0.0.1', (error) => {
+  // Local only unless a host sets HOST=0.0.0.0.
+  app.listen(port, process.env.HOST || '127.0.0.1', (error) => {
     if (error) {
       console.error(`Cannot listen on port ${port}: ${error.message}`);
       process.exit(1);
     }
-    console.log(`Backend ready: http://localhost:${port}/api/health`);
+    console.log(`Backend ready on port ${port}`);
   });
 })().catch((error) => {
   console.error(error.message);

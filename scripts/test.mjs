@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const API = 'http://localhost:5000/api';
+const API = `${process.env.TEST_URL || 'http://localhost:5000'}/api`;
 const dir = mkdtempSync(path.join(tmpdir(), 'tpms-'));
 const file = (name, data) => {
   writeFileSync(path.join(dir, name), data);
@@ -16,7 +16,7 @@ const png = file('picture.png', Buffer.from('89504e470d0a1a0a', 'hex'));
 const fake = file('fake.pdf', '<script>alert(1)</script>');
 
 function curl(method, url, { token, body, form } = {}) {
-  const args = ['-s', '--max-time', '30', '-X', method, '-w', '\n%{http_code}', API + url];
+  const args = ['-s', '--max-time', '90', '-X', method, '-w', '\n%{http_code}', API + url];
   if (token) args.push('-H', `Authorization: Bearer ${token}`);
   if (form) args.push('-F', form);
   if (body) args.push('-H', 'Content-Type: application/json', '--data-binary', '@-');
@@ -47,7 +47,7 @@ function call(expected, method, url, options, note = '') {
 let server;
 const undo = [];
 try {
-  if (curl('GET', '/health').status === 0) {
+  if (!process.env.TEST_URL && curl('GET', '/health').status === 0) {
     server = spawn(process.execPath, ['src/index.js'], { cwd: fileURLToPath(new URL('../backend', import.meta.url)), stdio: 'inherit' });
     for (let i = 0; i < 60 && server.exitCode === null && curl('GET', '/health').status !== 200; i++) {
       await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -57,7 +57,7 @@ try {
   if (health?.database !== 'connected') throw new Error('The backend is not connected to MongoDB, so nothing else was tested.');
 
   const login = (email, password = 'TpmsDemo@123') => call(200, 'POST', '/auth/login', { body: { email, password } }, email)?.token;
-  const admin = login('admin@tpms.test'), student = login('student@tpms.test'), company = login('company@tpms.test');
+  const admin = login('admin@tpms.test', process.env.ADMIN_PASSWORD), student = login('student@tpms.test'), company = login('company@tpms.test');
   const before = call(200, 'GET', '/stats', { token: admin });
   const wanted = { students: 9, recruiters: 3, admins: 1, companies: 3, jobs: 9, applications: 16, placements: 4 };
   check('seed data is present', Object.entries(wanted).every(([key, n]) => before[key] >= n), JSON.stringify(before));
@@ -130,6 +130,7 @@ try {
   undo.push(`/placements/${placement._id}`);
   call(200, 'PUT', `/placements/${placement._id}`, { token: admin, body: { status: 'accepted' } });
   call(403, 'POST', '/placements', { token: company, body: {} }, 'recruiter');
+  check('unknown API path is a JSON 404', call(404, 'GET', '/nope').error === 'Not found');
   check('student sees only own placement', call(200, 'GET', '/placements', { token: s.token }).length === 1);
   call(200, 'GET', `/placements/${placement._id}`, { token: s.token });
   call(404, 'GET', `/placements/${placement._id}`, { token: student }, 'another student');

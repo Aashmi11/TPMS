@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: tpms-aashmi11
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci --prefix backend && npm ci --include=dev --prefix frontend && npm run build
+    startCommand: node backend/src/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: DEMO_SEED
+        value: "true"
+      - key: UPLOAD_STORAGE
+        value: mongodb

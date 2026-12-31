@@ -91,7 +91,18 @@ async function seed() {
     + `${jobs.length} jobs, ${APPLICATIONS.length} applications, ${PLACEMENTS.length} placements.`);
 }
 
-module.exports = { seed };
+// Hosted copies set ADMIN_PASSWORD, so the admin never has the shared demo password online.
+async function setAdminPassword() {
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password) return;
+  const admin = await User.findOne({ email: 'admin@tpms.test' });
+  if (!admin || await bcrypt.compare(password, admin.password)) return;
+  admin.password = await bcrypt.hash(password, 10);
+  await admin.save();
+  console.log('Admin password set from ADMIN_PASSWORD.');
+}
+
+module.exports = { seed, setAdminPassword };
 
 if (require.main === module) {
   require('./db')().then(seed).then(() => mongoose.disconnect()).catch((error) => {

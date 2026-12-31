@@ -6,7 +6,7 @@ module.exports = async function connect() {
   for (const key of ['MONGO_URI', 'JWT_SECRET']) {
     if (!process.env[key]) throw new Error(`${key} is missing from backend/.env. Run: npm run setup`);
   }
-  if ((process.env.UPLOAD_STORAGE || 'local') !== 'local') throw new Error('Only UPLOAD_STORAGE=local is supported');
+  if (!['local', 'mongodb'].includes(process.env.UPLOAD_STORAGE || 'local')) throw new Error('UPLOAD_STORAGE must be local or mongodb');
   try {
     await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 15000 });
   } catch (error) {
